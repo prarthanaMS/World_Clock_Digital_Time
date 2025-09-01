@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World Clock - Digital Time</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #1a1a2e 50%, #16213e 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            padding: 20px;
+            color: #ffffff;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #4a90e2;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(74, 144, 226, 0.5);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .world-logo {
+            display: inline-block;
+            animation: worldSpin 8s linear infinite;
+            margin-right: 15px;
+            filter: drop-shadow(0 0 15px rgba(74, 144, 226, 0.6));
+        }
+
+        @keyframes worldSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .header h1:hover .world-logo {
+            animation: worldSpinFast 2s linear infinite;
+        }
+
+        @keyframes worldSpinFast {
+            from { transform: rotate(0deg) scale(1); }
+            to { transform: rotate(360deg) scale(1.1); }
+        }
+
+        .search-box {
+            text-align: center;
+            margin-bottom: 20px;
+            animation: fadeInUp 1.2s ease-out;
+        }
+
+        .search-input {
+            padding: 10px 20px;
+            width: 300px;
+            border: 2px solid #16213e;
+            border-radius: 20px;
+            font-size: 16px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: all 0.4s ease;
+        }
+
+        .search-input::placeholder {
+            color: #888;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #4a90e2;
+            box-shadow: 0 0 25px rgba(74, 144, 226, 0.4);
+            transform: scale(1.02);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .clocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 20px 0;
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .clock-card {
+            background: linear-gradient(145deg, rgba(0,0,0,0.8), rgba(22,33,62,0.6));
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(74, 144, 226, 0.3);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: slideInUp 0.6s ease-out forwards;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .clock-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            background: linear-gradient(145deg, rgba(0,0,0,0.9), rgba(22,33,62,0.8));
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 30px rgba(74, 144, 226, 0.2);
+            border-color: rgba(74, 144, 226, 0.6);
+        }
+
+        @keyframes slideInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .flag {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .country-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+
+        .capital-name {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 15px;
+        }
+
+        .digital-time {
+            font-size: 2rem;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            color: #00d4ff;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.8);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            background: linear-gradient(45deg, #00d4ff, #0099ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: digitalGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes digitalGlow {
+            from {
+                text-shadow: 0 0 20px rgba(0, 212, 255, 0.6);
+                filter: brightness(1);
+            }
+            to {
+                text-shadow: 0 0 30px rgba(0, 212, 255, 1), 0 0 40px rgba(0, 212, 255, 0.5);
+                filter: brightness(1.2);
+            }
+        }
+
+        .date-info {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 5px;
+        }
+
+        .day-info {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .clock-card {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .search-input {
+                width: 250px;
+            }
+            .digital-time {
+                font-size: 1.5rem;
+            }
+            .clocks-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><span class="world-logo">🌏</span> World Time Portal</h1>
+            <p>Real-time digital display for all countries</p>
+        </div>
+
+        <div class="search-box">
+            <input type="text" class="search-input" id="searchInput" placeholder="Search country or capital...">
+        </div>
+
+        <div class="clocks-grid" id="clocksGrid">
+            <!-- Clock cards will be generated here -->
+        </div>
+    </div>
+
+    <script>
+        const countries = [
+            { name: "Afghanistan", capital: "Kabul", flag: "🇦🇫", offset: 4.5 },
+            { name: "Albania", capital: "Tirana", flag: "🇦🇱", offset: 1 },
+            { name: "Algeria", capital: "Algiers", flag: "🇩🇿", offset: 1 },
+            { name: "Andorra", capital: "Andorra la Vella", flag: "🇦🇩", offset: 1 },
+            { name: "Angola", capital: "Luanda", flag: "🇦🇴", offset: 1 },
+            { name: "Argentina", capital: "Buenos Aires", flag: "🇦🇷", offset: -3 },
+            { name: "Armenia", capital: "Yerevan", flag: "🇦🇲", offset: 4 },
+            { name: "Australia", capital: "Canberra", flag: "🇦🇺", offset: 10 },
+            { name: "Austria", capital: "Vienna", flag: "🇦🇹", offset: 1 },
+            { name: "Azerbaijan", capital: "Baku", flag: "🇦🇿", offset: 4 },
+            { name: "Bahamas", capital: "Nassau", flag: "🇧🇸", offset: -5 },
+            { name: "Bahrain", capital: "Manama", flag: "🇧🇭", offset: 3 },
+            { name: "Bangladesh", capital: "Dhaka", flag: "🇧🇩", offset: 6 },
+            { name: "Barbados", capital: "Bridgetown", flag: "🇧🇧", offset: -4 },
+            { name: "Belarus", capital: "Minsk", flag: "🇧🇾", offset: 3 },
+            { name: "Belgium", capital: "Brussels", flag: "🇧🇪", offset: 1 },
+            { name: "Belize", capital: "Belmopan", flag: "🇧🇿", offset: -6 },
+            { name: "Benin", capital: "Porto-Novo", flag: "🇧🇯", offset: 1 },
+            { name: "Bhutan", capital: "Thimphu", flag: "🇧🇹", offset: 6 },
+            { name: "Bolivia", capital: "La Paz", flag: "🇧🇴", offset: -4 },
+            { name: "Bosnia and Herzegovina", capital: "Sarajevo", flag: "🇧🇦", offset: 1 },
+            { name: "Botswana", capital: "Gaborone", flag: "🇧🇼", offset: 2 },
+            { name: "Brazil", capital: "Brasília", flag: "🇧🇷", offset: -3 },
+            { name: "Brunei", capital: "Bandar Seri Begawan", flag: "🇧🇳", offset: 8 },
+            { name: "Bulgaria", capital: "Sofia", flag: "🇧🇬", offset: 2 },
+            { name: "Burkina Faso", capital: "Ouagadougou", flag: "🇧🇫", offset: 0 },
+            { name: "Burundi", capital: "Gitega", flag: "🇧🇮", offset: 2 },
+            { name: "Cambodia", capital: "Phnom Penh", flag: "🇰🇭", offset: 7 },
+            { name: "Cameroon", capital: "Yaoundé", flag: "🇨🇲", offset: 1 },
+            { name: "Canada", capital: "Ottawa", flag: "🇨🇦", offset: -5 },
+            { name: "Chad", capital: "N'Djamena", flag: "🇹🇩", offset: 1 },
+            { name: "Chile", capital: "Santiago", flag: "🇨🇱", offset: -3 },
+            { name: "China", capital: "Beijing", flag: "🇨🇳", offset: 8 },
+            { name: "Colombia", capital: "Bogotá", flag: "🇨🇴", offset: -5 },
+            { name: "Costa Rica", capital: "San José", flag: "🇨🇷", offset: -6 },
+            { name: "Croatia", capital: "Zagreb", flag: "🇭🇷", offset: 1 },
+            { name: "Cuba", capital: "Havana", flag: "🇨🇺", offset: -5 },
+            { name: "Cyprus", capital: "Nicosia", flag: "🇨🇾", offset: 2 },
+            { name: "Czech Republic", capital: "Prague", flag: "🇨🇿", offset: 1 },
+            { name: "Denmark", capital: "Copenhagen", flag: "🇩🇰", offset: 1 },
+            { name: "Dominican Republic", capital: "Santo Domingo", flag: "🇩🇴", offset: -4 },
+            { name: "Ecuador", capital: "Quito", flag: "🇪🇨", offset: -5 },
+            { name: "Egypt", capital: "Cairo", flag: "🇪🇬", offset: 2 },
+            { name: "El Salvador", capital: "San Salvador", flag: "🇸🇻", offset: -6 },
+            { name: "Estonia", capital: "Tallinn", flag: "🇪🇪", offset: 2 },
+            { name: "Ethiopia", capital: "Addis Ababa", flag: "🇪🇹", offset: 3 },
+            { name: "Fiji", capital: "Suva", flag: "🇫🇯", offset: 12 },
+            { name: "Finland", capital: "Helsinki", flag: "🇫🇮", offset: 2 },
+            { name: "France", capital: "Paris", flag: "🇫🇷", offset: 1 },
+            { name: "Gabon", capital: "Libreville", flag: "🇬🇦", offset: 1 },
+            { name: "Georgia", capital: "Tbilisi", flag: "🇬🇪", offset: 4 },
+            { name: "Germany", capital: "Berlin", flag: "🇩🇪", offset: 1 },
+            { name: "Ghana", capital: "Accra", flag: "🇬🇭", offset: 0 },
+            { name: "Greece", capital: "Athens", flag: "🇬🇷", offset: 2 },
+            { name: "Guatemala", capital: "Guatemala City", flag: "🇬🇹", offset: -6 },
+            { name: "Haiti", capital: "Port-au-Prince", flag: "🇭🇹", offset: -5 },
+            { name: "Honduras", capital: "Tegucigalpa", flag: "🇭🇳", offset: -6 },
+            { name: "Hungary", capital: "Budapest", flag: "🇭🇺", offset: 1 },
+            { name: "Iceland", capital: "Reykjavik", flag: "🇮🇸", offset: 0 },
+            { name: "India", capital: "New Delhi", flag: "🇮🇳", offset: 5.5 },
+            { name: "Indonesia", capital: "Jakarta", flag: "🇮🇩", offset: 7 },
+            { name: "Iran", capital: "Tehran", flag: "🇮🇷", offset: 3.5 },
+            { name: "Iraq", capital: "Baghdad", flag: "🇮🇶", offset: 3 },
+            { name: "Ireland", capital: "Dublin", flag: "🇮🇪", offset: 0 },
+            { name: "Israel", capital: "Jerusalem", flag: "🇮🇱", offset: 2 },
+            { name: "Italy", capital: "Rome", flag: "🇮🇹", offset: 1 },
+            { name: "Jamaica", capital: "Kingston", flag: "🇯🇲", offset: -5 },
+            { name: "Japan", capital: "Tokyo", flag: "🇯🇵", offset: 9 },
+            { name: "Jordan", capital: "Amman", flag: "🇯🇴", offset: 2 },
+            { name: "Kazakhstan", capital: "Nur-Sultan", flag: "🇰🇿", offset: 6 },
+            { name: "Kenya", capital: "Nairobi", flag: "🇰🇪", offset: 3 },
+            { name: "Kuwait", capital: "Kuwait City", flag: "🇰🇼", offset: 3 },
+            { name: "Latvia", capital: "Riga", flag: "🇱🇻", offset: 2 },
+            { name: "Lebanon", capital: "Beirut", flag: "🇱🇧", offset: 2 },
+            { name: "Libya", capital: "Tripoli", flag: "🇱🇾", offset: 2 },
+            { name: "Lithuania", capital: "Vilnius", flag: "🇱🇹", offset: 2 },
+            { name: "Luxembourg", capital: "Luxembourg", flag: "🇱🇺", offset: 1 },
+            { name: "Malaysia", capital: "Kuala Lumpur", flag: "🇲🇾", offset: 8 },
+            { name: "Malta", capital: "Valletta", flag: "🇲🇹", offset: 1 },
+            { name: "Mexico", capital: "Mexico City", flag: "🇲🇽", offset: -6 },
+            { name: "Mongolia", capital: "Ulaanbaatar", flag: "🇲🇳", offset: 8 },
+            { name: "Morocco", capital: "Rabat", flag: "🇲🇦", offset: 0 },
+            { name: "Myanmar", capital: "Naypyidaw", flag: "🇲🇲", offset: 6.5 },
+            { name: "Nepal", capital: "Kathmandu", flag: "🇳🇵", offset: 5.75 },
+            { name: "Netherlands", capital: "Amsterdam", flag: "🇳🇱", offset: 1 },
+            { name: "New Zealand", capital: "Wellington", flag: "🇳🇿", offset: 12 },
+            { name: "Nicaragua", capital: "Managua", flag: "🇳🇮", offset: -6 },
+            { name: "Nigeria", capital: "Abuja", flag: "🇳🇬", offset: 1 },
+            { name: "North Korea", capital: "Pyongyang", flag: "🇰🇵", offset: 9 },
+            { name: "Norway", capital: "Oslo", flag: "🇳🇴", offset: 1 },
+            { name: "Oman", capital: "Muscat", flag: "🇴🇲", offset: 4 },
+            { name: "Pakistan", capital: "Islamabad", flag: "🇵🇰", offset: 5 },
+            { name: "Panama", capital: "Panama City", flag: "🇵🇦", offset: -5 },
+            { name: "Paraguay", capital: "Asunción", flag: "🇵🇾", offset: -3 },
+            { name: "Peru", capital: "Lima", flag: "🇵🇪", offset: -5 },
+            { name: "Philippines", capital: "Manila", flag: "🇵🇭", offset: 8 },
+            { name: "Poland", capital: "Warsaw", flag: "🇵🇱", offset: 1 },
+            { name: "Portugal", capital: "Lisbon", flag: "🇵🇹", offset: 0 },
+            { name: "Qatar", capital: "Doha", flag: "🇶🇦", offset: 3 },
+            { name: "Romania", capital: "Bucharest", flag: "🇷🇴", offset: 2 },
+            { name: "Russia", capital: "Moscow", flag: "🇷🇺", offset: 3 },
+            { name: "Saudi Arabia", capital: "Riyadh", flag: "🇸🇦", offset: 3 },
+            { name: "Serbia", capital: "Belgrade", flag: "🇷🇸", offset: 1 },
+            { name: "Singapore", capital: "Singapore", flag: "🇸🇬", offset: 8 },
+            { name: "Slovakia", capital: "Bratislava", flag: "🇸🇰", offset: 1 },
+            { name: "Slovenia", capital: "Ljubljana", flag: "🇸🇮", offset: 1 },
+            { name: "South Africa", capital: "Cape Town", flag: "🇿🇦", offset: 2 },
+            { name: "South Korea", capital: "Seoul", flag: "🇰🇷", offset: 9 },
+            { name: "Spain", capital: "Madrid", flag: "🇪🇸", offset: 1 },
+            { name: "Sri Lanka", capital: "Colombo", flag: "🇱🇰", offset: 5.5 },
+            { name: "Sudan", capital: "Khartoum", flag: "🇸🇩", offset: 2 },
+            { name: "Sweden", capital: "Stockholm", flag: "🇸🇪", offset: 1 },
+            { name: "Switzerland", capital: "Bern", flag: "🇨🇭", offset: 1 },
+            { name: "Syria", capital: "Damascus", flag: "🇸🇾", offset: 2 },
+            { name: "Taiwan", capital: "Taipei", flag: "🇹🇼", offset: 8 },
+            { name: "Tanzania", capital: "Dodoma", flag: "🇹🇿", offset: 3 },
+            { name: "Thailand", capital: "Bangkok", flag: "🇹🇭", offset: 7 },
+            { name: "Tunisia", capital: "Tunis", flag: "🇹🇳", offset: 1 },
+            { name: "Turkey", capital: "Ankara", flag: "🇹🇷", offset: 3 },
+            { name: "Ukraine", capital: "Kyiv", flag: "🇺🇦", offset: 2 },
+            { name: "United Arab Emirates", capital: "Abu Dhabi", flag: "🇦🇪", offset: 4 },
+            { name: "United Kingdom", capital: "London", flag: "🇬🇧", offset: 0 },
+            { name: "United States", capital: "Washington D.C.", flag: "🇺🇸", offset: -5 },
+            { name: "Uruguay", capital: "Montevideo", flag: "🇺🇾", offset: -3 },
+            { name: "Venezuela", capital: "Caracas", flag: "🇻🇪", offset: -4 },
+            { name: "Vietnam", capital: "Hanoi", flag: "🇻🇳", offset: 7 },
+            { name: "Yemen", capital: "Sanaa", flag: "🇾🇪", offset: 3 },
+            { name: "Zambia", capital: "Lusaka", flag: "🇿🇲", offset: 2 },
+            { name: "Zimbabwe", capital: "Harare", flag: "🇿🇼", offset: 2 }
+        ];
+
+        let allClockCards = [];
+
+        function createClockCard(country, index) {
+            return `
+                <div class="clock-card" data-country="${country.name.toLowerCase()}" data-capital="${country.capital.toLowerCase()}" style="animation-delay: ${index * 0.1}s;">
+                    <div class="flag">${country.flag}</div>
+                    <div class="country-name">${country.name}</div>
+                    <div class="capital-name">${country.capital}</div>
+                    <div class="digital-time" id="time-${country.name.replace(/\s+/g, '')}">--:--:--</div>
+                    <div class="date-info" id="date-${country.name.replace(/\s+/g, '')}">Loading...</div>
+                    <div class="day-info" id="day-${country.name.replace(/\s+/g, '')}">Loading...</div>
+                </div>
+            `;
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+
+            countries.forEach(country => {
+                const countryTime = new Date(utc + (country.offset * 3600000));
+                const timeId = `time-${country.name.replace(/\s+/g, '')}`;
+                const dateId = `date-${country.name.replace(/\s+/g, '')}`;
+                const dayId = `day-${country.name.replace(/\s+/g, '')}`;
+
+                // Format time
+                const hours = countryTime.getHours().toString().padStart(2, '0');
+                const minutes = countryTime.getMinutes().toString().padStart(2, '0');
+                const seconds = countryTime.getSeconds().toString().padStart(2, '0');
+                
+                // Format date
+                const options = { year: 'numeric', month: 'short', day: 'numeric' };
+                const dateString = countryTime.toLocaleDateString('en-US', options);
+                
+                // Format day
+                const dayString = countryTime.toLocaleDateString('en-US', { weekday: 'long' });
+
+                const timeElement = document.getElementById(timeId);
+                const dateElement = document.getElementById(dateId);
+                const dayElement = document.getElementById(dayId);
+
+                if (timeElement) {
+                    // Add smooth transition effect when time changes
+                    if (timeElement.textContent !== `${hours}:${minutes}:${seconds}`) {
+                        timeElement.style.transform = 'scale(1.05)';
+                        setTimeout(() => {
+                            timeElement.style.transform = 'scale(1)';
+                        }, 200);
+                    }
+                    timeElement.textContent = `${hours}:${minutes}:${seconds}`;
+                }
+                if (dateElement) dateElement.textContent = dateString;
+                if (dayElement) dayElement.textContent = dayString;
+            });
+        }
+
+        function initializeClocks() {
+            const clocksGrid = document.getElementById('clocksGrid');
+            
+            // Generate all clock cards with staggered animation
+            countries.forEach((country, index) => {
+                clocksGrid.innerHTML += createClockCard(country, index);
+                allClockCards.push(document.querySelector(`[data-country="${country.name.toLowerCase()}"]`));
+            });
+
+            // Update time immediately and then every second
+            updateTime();
+            setInterval(updateTime, 1000);
+        }
+
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase().trim();
+                const clockCards = document.querySelectorAll('.clock-card');
+                
+                clockCards.forEach(card => {
+                    const countryName = card.getAttribute('data-country');
+                    const capitalName = card.getAttribute('data-capital');
+                    
+                    if (searchTerm === '' || 
+                        countryName.includes(searchTerm) || 
+                        capitalName.includes(searchTerm)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+
+            // Also add keyup event for better responsiveness
+            searchInput.addEventListener('keyup', function() {
+                const searchTerm = this.value.toLowerCase().trim();
+                const clockCards = document.querySelectorAll('.clock-card');
+                
+                clockCards.forEach(card => {
+                    const countryName = card.getAttribute('data-country');
+                    const capitalName = card.getAttribute('data-capital');
+                    
+                    if (searchTerm === '' || 
+                        countryName.includes(searchTerm) || 
+                        capitalName.includes(searchTerm)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeClocks();
+            // Add small delay to ensure DOM is ready
+            setTimeout(setupSearch, 100);
+        });
+    </script>
+</body>
+</html>
